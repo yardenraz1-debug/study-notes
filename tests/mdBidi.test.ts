@@ -61,7 +61,7 @@ test("brackets and punctuation stay glued to a short equation", async () => {
 
 test("English in text and table cells is isolated; code is left alone", async () => {
   const out = await html("| רמה | זמן |\n|---|---|\n| Main Memory | 50-250 ns |\n\nבמבנה 2-DOF עם `$display`");
-  assert.match(out, /<bdi dir="ltr">Main Memory<\/bdi>/);
+  assert.match(out, /<td data-label="רמה"><span class="cell"><bdi dir="ltr">Main Memory<\/bdi>/);
   assert.match(out, /<bdi dir="ltr">50\u2011250 ns<\/bdi>/);
   assert.match(out, /<bdi dir="ltr">2-DOF<\/bdi>/);
   assert.match(out, /<code>\$display<\/code>/);
@@ -107,5 +107,17 @@ test("KaTeX renders the split formula and table ranges get a non-breaking hyphen
 
 test("a number-only range in a table cell keeps its order", async () => {
   const out = await html("| a |\n|---|\n| 50,000-500,000 |");
-  assert.match(out, /<td><bdi dir="ltr">50,000‑500,000<\/bdi><\/td>/);
+  assert.match(out, /<td data-label="a"><span class="cell"><bdi dir="ltr">50,000\u2011500,000<\/bdi><\/span><\/td>/);
+});
+
+test("splitWide does not cut at a superscript minus, and never returns broken TeX", async () => {
+  const { splitWide } = await import("../src/lib/mdBidi");
+  const katex = (await import("katex")).default;
+  const tex = "\\hat{x}_k = \\hat{x}_k^- + K_k (y_k - C \\hat{x}_k^-) \\quad (\\text{Correct})";
+  const out = splitWide(tex);
+  assert.ok(!out.includes("^ \\\\"), out);
+  assert.doesNotThrow(() => katex.renderToString(out, { displayMode: true, throwOnError: true }));
+  for (const t of ["a = b^- - c^- - d_- - e - f - g - h - i - j - k - l", "x = \\frac{a}{b} - \\left( c - d \\right) - e - f - g - h - i - j - k"]) {
+    assert.doesNotThrow(() => katex.renderToString(splitWide(t), { displayMode: true, throwOnError: true }), t);
+  }
 });

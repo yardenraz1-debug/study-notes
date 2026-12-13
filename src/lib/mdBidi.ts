@@ -7,6 +7,8 @@
 // 3. A short inline equation is glued to the punctuation around it ("(", ").", "ב-"), so a closing
 //    bracket never drops to the next line on its own.
 
+import katex from "katex";
+
 type Node = {
   type: string;
   tagName?: string;
@@ -95,7 +97,8 @@ export function splitWide(tex: string, maxWidth = 20): string {
     else if (depth === 0 && ch === "=" && eq < 0) eq = i;
     else if (depth === 0 && eq >= 0 && (ch === "+" || ch === "-")) {
       const before = tex.slice(eq + 1, i).trim();
-      if (before && !/[=+\-*/(,]$/.test(before)) cuts.push(i);
+      // Not a subtraction when it follows ^ or _ (x_k^-) or another operator (= -x).
+      if (before && !/[=+\-*/(,^_&]$/.test(before)) cuts.push(i);
     }
   }
   if (eq < 0 || cuts.length === 0) return tex;
@@ -119,7 +122,14 @@ export function splitWide(tex: string, maxWidth = 20): string {
   }
   rows.push(row);
   if (rows.length < 2) return tex;
-  return `\\begin{aligned} ${lhs} &= ${rows[0]} ${rows.slice(1).map((r) => `\\\\ &\\quad ${r}`).join(" ")} \\end{aligned}`;
+  const out = `\\begin{aligned} ${lhs} &= ${rows[0]} ${rows.slice(1).map((r) => `\\\\ &\\quad ${r}`).join(" ")} \\end{aligned}`;
+  // Safety net: if the split formula does not parse, show the original (it then shrinks to fit).
+  try {
+    katex.renderToString(out, { displayMode: true, throwOnError: true });
+    return out;
+  } catch {
+    return tex;
+  }
 }
 
 const cls = (n: Node): string[] => {
@@ -134,6 +144,8 @@ const mathSource = (n: Node) => (n.children ?? []).map((c) => c.value ?? "").joi
 const SKIP = new Set(["code", "pre", "bdi", "script", "style"]);
 const OPEN_END = /(\(|\[|\{|(?:^|\s)[א-ת]{1,3}-)$/; // "(" or a prefix like "ב-" right before the math
 const CLOSE_START = /^[)\]}.,;:!?%׳״"']+/;
+
+const inTableCell = (n: Node) => n.tagName === "td" || n.tagName === "th" || cls(n).includes("cell");
 
 function toDisplay(n: Node) {
   n.properties = { ...n.properties, className: ["language-math", "math-display"] };
@@ -155,7 +167,7 @@ function fixChildren(parent: Node) {
     const startsLine = !prev || isBreak(prev) || (isText(prev) && /\n\s*$/.test(prev.value));
     const endsLine = !next || isBreak(next) || (isText(next) && /^[\s.,;:]*(\n|$)/.test(next.value));
     const inBrackets = isText(prev) && /\($/.test(prev.value) && isText(next) && /^\)/.test(next.value);
-    const alone = startsLine && endsLine && parent.tagName !== "th" && parent.tagName !== "td";
+    const alone = startsLine && endsLine && !inTableCell(parent);
     if (alone || wantsOwnRow(mathSource(n), inBrackets)) {
       toDisplay(n);
       // A lone "." or ":" after a display equation would sit on a row of its own: drop it.
@@ -196,7 +208,7 @@ function fixChildren(parent: Node) {
 
   // Pass 3: isolate English runs in the remaining text, then go deeper.
   // In table cells, a number range ("0.25-0.5", "50,000-500,000") must not break at its hyphen.
-  const inCell = parent.tagName === "td" || parent.tagName === "th";
+  const inCell = inTableCell(parent);
   const final: Node[] = [];
   for (const c of parent.children) {
     if (inCell && isText(c)) c.value = c.value.replace(/(\d)-(?=[\d~])/g, "$1\u2011");
@@ -216,9 +228,45 @@ function fixChildren(parent: Node) {
   parent.children = final;
 }
 
+/** Plain text of a node, math as its TeX source (good enough for a column name). */
+function textOf(n: Node): string {
+  if (n.type === "text") return n.value ?? "";
+  return (n.children ?? []).map(textOf).join("");
+}
+
+/**
+ * Give every table cell its column name (data-label), so a table too wide for the phone can be
+ * shown as one card per row with "name: value" lines (FitContent.tsx and globals.css).
+ */
+function labelCells(n: Node) {
+  if (n.type === "element" && n.tagName === "table") {
+    const rows: Node[] = [];
+    const collect = (x: Node) => {
+      if (x.type === "element" && x.tagName === "tr") rows.push(x);
+      else (x.children ?? []).forEach(collect);
+    };
+    collect(n);
+    const header = rows[0]?.children?.filter((c) => c.type === "element" && c.tagName === "th") ?? [];
+    const names = header.map((h) => textOf(h).replace(/\$\$/g, "").trim());
+    for (const tr of rows.slice(1)) {
+      let col = 0;
+      for (const td of tr.children ?? []) {
+        if (td.type !== "element" || td.tagName !== "td") continue;
+        if (names[col]) td.properties = { ...td.properties, dataLabel: names[col] };
+        // One wrapper per cell, so in the card layout the value stays one piece next to its name.
+        td.children = [{ type: "element", tagName: "span", properties: { className: ["cell"] }, children: td.children ?? [] }];
+        col++;
+      }
+    }
+    return;
+  }
+  (n.children ?? []).forEach(labelCells);
+}
+
 /** rehype plugin: put it before rehype-katex. */
 export function rehypeStudyText() {
   return (tree: Node) => {
+    labelCells(tree);
     fixChildren(tree);
   };
 }

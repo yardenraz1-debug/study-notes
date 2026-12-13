@@ -7,10 +7,11 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { rehypeStudyText } from "@/lib/mdBidi";
+import { FitContent } from "./FitContent";
 
 export function Md({ children, className = "", dir }: { children: string; className?: string; dir?: "rtl" | "ltr" | "auto" }) {
   return (
-    <div className={`md ${className}`} dir={dir}>
+    <FitContent className={`md ${className}`} dir={dir}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]}
         rehypePlugins={[rehypeStudyText, rehypeKatex]}
@@ -30,6 +31,6 @@ export function Md({ children, className = "", dir }: { children: string; classN
       >
         {children}
       </ReactMarkdown>
-    </div>
+    </FitContent>
   );
 }

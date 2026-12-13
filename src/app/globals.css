@@ -132,38 +132,49 @@ body {
   line-height: 1.5;
 }
 .md pre code { background: none; padding: 0; font-size: inherit; }
-.md .table-wrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  /* A soft shadow on the left edge while more of the table is hidden there (pure CSS: the
-     first layer scrolls with the table and covers the shadow once you reach its end). */
-  background:
-    linear-gradient(to right, var(--table-bg, var(--card)) 40%, transparent) 0 0 / 28px 100% no-repeat local,
-    linear-gradient(to right, rgb(0 0 0 / 0.14), transparent) 0 0 / 12px 100% no-repeat scroll;
-}
-/* Tables: a word is never cut. If the table is wider than the phone, it scrolls sideways instead,
-   with the first column (the row names) pinned in place. */
-.md table { border-collapse: separate; border-spacing: 0; font-size: 14.5px; min-width: 100%; }
+.md .table-wrap { overflow-x: auto; } /* only before the page script runs; then it fits or stacks */
+.md table { border-collapse: collapse; font-size: 14.5px; min-width: 100%; }
 .md th, .md td {
   border-bottom: 1px solid var(--line);
   padding: 6px 8px;
   text-align: start;
   vertical-align: top;
-  overflow-wrap: normal;
+  overflow-wrap: normal; /* a word is never cut */
   word-break: normal;
   hyphens: none;
-  min-width: 4.5em;
-  max-width: 16em;
 }
-.md th:first-child, .md td:first-child {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: 1;
-  background: var(--table-bg, var(--card));
-  box-shadow: inset -1px 0 0 var(--line);
+/* A table too wide for the phone: one card per row, each value under its column name. */
+.md .table-wrap.stacked { overflow: visible; }
+.md .stacked table, .md .stacked tbody, .md .stacked tr, .md .stacked td { display: block; width: 100%; }
+.md .stacked thead { display: none; }
+.md .stacked tr {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--card);
 }
+.md .stacked tr + tr { margin-top: 8px; }
+.md .stacked td {
+  display: grid;
+  grid-template-columns: minmax(5em, 34%) 1fr;
+  gap: 2px 10px;
+  border: 0;
+  padding: 3px 0;
+  overflow-wrap: break-word;
+}
+.md .stacked td::before { content: attr(data-label); color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.9; }
+.md .stacked td:first-child {
+  display: block;
+  font-weight: 700;
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 5px;
+  margin-bottom: 3px;
+}
+.md .stacked td:first-child::before { content: none; }
 .md th { font-weight: 700; border-bottom: 2px solid color-mix(in srgb, var(--foreground) 25%, transparent); }
-.md .katex-display { overflow-x: auto; overflow-y: hidden; direction: ltr; margin: 0.55em 0; padding: 0.15em 0; }
+.md .katex-display { overflow: hidden; direction: ltr; margin: 0.55em 0; padding: 0.15em 0; }
+.md .katex-display.too-wide { overflow-x: auto; } /* last resort, below 55% size */
 .md .katex-display > .katex { white-space: nowrap; }
 .md .katex { direction: ltr; unicode-bidi: isolate; }
 
