@@ -42,3 +42,4 @@ next-env.d.ts
 
 # saved test pages (third-party content, not committed)
 /fixtures/
+.scratch/

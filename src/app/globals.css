@@ -77,6 +77,8 @@ body {
 }
 .sbox > .sbox-body {
   padding: 10px 12px 12px;
+  /* Same colour as the box, but solid, for the pinned table column. */
+  --table-bg: color-mix(in srgb, var(--c) 6%, var(--card));
 }
 .sbox[data-kind="concept"] { --c: var(--c-concept); }
 .sbox[data-kind="intuition"] { --c: var(--c-intuition); }
@@ -90,8 +92,13 @@ body {
 .md {
   font-size: 16px;
   line-height: 1.65;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word; /* breaks a word only if it alone is wider than the line */
 }
+/* English runs and inline code keep their own left-to-right order inside Hebrew lines. */
+.md bdi, .md :not(pre) > code { unicode-bidi: isolate; }
+/* An inline equation never splits across lines, and keeps its brackets and punctuation with it. */
+.md .katex { white-space: nowrap; }
+.md .nobr { white-space: nowrap; }
 .md > * + * { margin-top: 0.6em; }
 .md h1 { font-size: 1.35em; font-weight: 700; color: var(--accent); margin-top: 1.2em; }
 .md h2 { font-size: 1.15em; font-weight: 700; color: var(--accent); margin-top: 1.1em; }
@@ -125,11 +132,39 @@ body {
   line-height: 1.5;
 }
 .md pre code { background: none; padding: 0; font-size: inherit; }
-.md .table-wrap { overflow-x: auto; }
-.md table { border-collapse: collapse; font-size: 14.5px; min-width: 100%; }
-.md th, .md td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: start; vertical-align: top; }
+.md .table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  /* A soft shadow on the left edge while more of the table is hidden there (pure CSS: the
+     first layer scrolls with the table and covers the shadow once you reach its end). */
+  background:
+    linear-gradient(to right, var(--table-bg, var(--card)) 40%, transparent) 0 0 / 28px 100% no-repeat local,
+    linear-gradient(to right, rgb(0 0 0 / 0.14), transparent) 0 0 / 12px 100% no-repeat scroll;
+}
+/* Tables: a word is never cut. If the table is wider than the phone, it scrolls sideways instead,
+   with the first column (the row names) pinned in place. */
+.md table { border-collapse: separate; border-spacing: 0; font-size: 14.5px; min-width: 100%; }
+.md th, .md td {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  min-width: 4.5em;
+  max-width: 16em;
+}
+.md th:first-child, .md td:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--table-bg, var(--card));
+  box-shadow: inset -1px 0 0 var(--line);
+}
 .md th { font-weight: 700; border-bottom: 2px solid color-mix(in srgb, var(--foreground) 25%, transparent); }
-.md .katex-display { overflow-x: auto; overflow-y: hidden; direction: ltr; }
+.md .katex-display { overflow-x: auto; overflow-y: hidden; direction: ltr; margin: 0.55em 0; padding: 0.15em 0; }
+.md .katex-display > .katex { white-space: nowrap; }
 .md .katex { direction: ltr; unicode-bidi: isolate; }
 
 details > summary { list-style: none; cursor: pointer; }

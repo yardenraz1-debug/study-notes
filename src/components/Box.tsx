@@ -2,6 +2,7 @@
 // box type and number ("מושג 2.1: ..."), a lightly tinted body.
 import Link from "next/link";
 import { Md } from "./Md";
+import { BidiText } from "./BidiText";
 import { BOX_META, type BoxType } from "@/lib/types";
 
 export function Box({
@@ -22,7 +23,7 @@ export function Box({
     <section className="sbox" data-kind={kind}>
       <div className="sbox-title">
         {meta.label}
-        {number ? ` ${number}` : ""}: {title}
+        {number ? ` ${number}` : ""}: <BidiText text={title} />
       </div>
       <div className="sbox-body">
         <Md>{md}</Md>

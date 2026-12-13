@@ -87,6 +87,8 @@ Rules:
 - Merging: start from the current sheet, add the new session's boxes under the right topic, extend boxes instead of repeating them, keep every hand-edited block exactly as it is.
 - Every box carries `session` (e.g. "lecture-5", "recitation-4") and `tag` (lecture or recitation).
 - Code goes in fenced blocks inside `md`; math in LaTeX, always between $$...$$ (also inline). A single $ is plain text, because SystemVerilog uses it ($display, $strobe).
+- A long or central equation (a definition, a result, anything with a fraction) goes on a line of its own: the app draws it as its own centred row. Inline math is only for short symbols and small expressions inside a sentence. Never end a line with an equation followed by a lone bracket or full stop.
+- Tables: keep cells short (a word, a number, a short phrase). Write ranges with a plain hyphen ("0.5-25 ns") and put the unit in the header when the whole column shares it.
 - Shortcut: when a session only adds new sections and glossary terms (nothing existing changes), send `"cheat_sheet_append": { "glossary": [...], "sections": [...] }` instead of `cheat_sheet`; they are appended to the current sheet. The first push of a course always sends the full `cheat_sheet`.
 
 ## 4b. Interactive blocks (optional, rules version 2)

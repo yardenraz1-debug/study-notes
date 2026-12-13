@@ -7,6 +7,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Box, Legend } from "./Box";
 import { WidgetFrame } from "./WidgetFrame";
 import { Md } from "./Md";
+import { BidiText } from "./BidiText";
 import { btn, field } from "./ui";
 import { BOX_META, type Sheet, type SheetBlock, type Tag } from "@/lib/types";
 import type { BlockRef } from "@/lib/sheetEdit";
@@ -222,7 +223,7 @@ export function SheetView({
                   <li key={i}>
                     <a href={`#sec-${i + 1}`} className="flex items-center gap-2 rounded-lg py-0.5 text-accent active:bg-accent-soft">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[12px] font-bold">{i + 1}</span>
-                      <span className="min-w-0 flex-1">{s.title_he}</span>
+                      <span className="min-w-0 flex-1"><BidiText text={s.title_he} /></span>
                       {widgets > 0 && (
                         <span className="shrink-0 rounded-full px-2 text-[11.5px] text-white" style={{ background: "var(--c-widget)" }} title="יש כאן בלוק אינטראקטיבי">
                           ▶ {widgets}
@@ -264,7 +265,7 @@ export function SheetView({
         <details key={s.n} id={`sec-${s.n}`} open className="group scroll-mt-16">
           <summary className="flex items-center gap-2 border-b-2 border-accent/30 py-2 text-lg font-bold text-accent">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent text-[14px] text-background">{s.n}</span>
-            <span className="flex-1">{s.title_he}</span>
+            <span className="flex-1"><BidiText text={s.title_he} /></span>
             <span className="text-sm font-normal text-muted transition group-open:rotate-90">‹</span>
           </summary>
           <div className="mt-3 space-y-3">{s.blocks.map(({ b, idx, num }) => renderBlock(b, { section: s.si, block: idx }, num))}</div>

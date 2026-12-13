@@ -35,6 +35,7 @@ Yarden's study app. He uploads the notes of each university lecture or recitatio
 - Backup: `/api/backup/export` (Bearer `BACKUP_TOKEN`) returns all study tables as JSON; `backup/apps-script.gs` in Yarden's Drive saves it weekly. Setup in `backup/README.md`.
 - Interactive blocks: sheet block `type: "widget"` with raw HTML, run in `<iframe sandbox="allow-scripts">` with a strict CSP (`src/lib/widget.ts`, `WidgetFrame.tsx`). `checkPackage` refuses external URLs, iframes, forms and anything over 40 KB. Hand edits of a widget edit its HTML. Rules section 4b; rules are at version 2, so packages must say `"rules_version": 2`.
 - Mastery ring = average strength of tested concepts only (`quiz.ts` `mastery`). Test options are shuffled with `seeded()` from the question ids so server and phone render the same order.
+- Hebrew/English text fixes (`src/lib/mdBidi.ts`, rehype plugin `rehypeStudyText` in `Md.tsx`, before KaTeX; `BidiText` for plain titles): English runs and number ranges in `<bdi dir="ltr">` (a leading `<`, `>` or `~` stays with its number); inline equations that sit alone on a line, are wide (`DISPLAY_WIDTH`) or are a fraction with `=` become display math, and display math wider than a phone is split into aligned rows at top-level `+`/`-` (`splitWide`); short inline math is glued to its brackets and punctuation (`.nobr`). Tables never cut words: they scroll sideways with the first column pinned.
 - Math in markdown is `$$...$$` only (`remark-math` with `singleDollarTextMath: false`), because SystemVerilog code uses `$display` and the like.
 
 ## Stack
