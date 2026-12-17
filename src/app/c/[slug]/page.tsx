@@ -40,7 +40,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   ];
 
   return (
-    <main>
+    <main className="course-page">
       <TopBar back="/" title={course.name_he} />
       <div className={`${card} rise mt-1 flex items-center gap-4 p-4`}>
         <div className="min-w-0 flex-1">
@@ -51,7 +51,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             {level && <Chip color="var(--good)">{`${level.tested}/${level.total} נושאים נבדקו`}</Chip>}
           </div>
           {attempts.length > 0 && (
-            <div className="mt-3 flex items-end gap-1" aria-label="מבחנים אחרונים">
+            <div className="mt-3 flex flex-wrap items-end gap-1" aria-label="מבחנים אחרונים">
               {[...attempts].reverse().map((a, k) => {
                 const p = Math.round(Number(a.score) * 100);
                 const tone = scoreTone(p);
@@ -69,7 +69,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             </div>
           )}
         </div>
-        {level ? <Ring percent={level.percent} tone={scoreTone(level.percent)} size={84} stroke={8} sub="שליטה" /> : <Ring percent={0} size={84} stroke={8} label="-" sub="לא נבחנת" tone="mid" />}
+        {level ? <Ring percent={level.percent} tone={scoreTone(level.percent)} size={84} stroke={8} sub="שליטה" /> : <span className="text-sm text-muted">עדיין לא נבחנת</span>}
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
@@ -88,7 +88,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-xl">✎</span>
           <span className="mt-2 text-lg font-bold">מבחן חזרה</span>
-          <span className="text-[13px] opacity-90">10 שאלות מעורבות</span>
+          <span className="text-[13px] opacity-90">{Math.min(10, counts.mcq + counts.open)} שאלות</span>
           <span className="text-[12px] opacity-80">{counts.mcq} אמריקאיות · {counts.open} פתוחות</span>
         </Link>
       </div>
@@ -131,12 +131,12 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                       {s.number}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium" dir="auto">
+                      <span className="block font-semibold leading-relaxed" dir="auto">
                         {s.title}
                       </span>
                       <span className="block text-[13px] text-muted">
                         {kindLabel(s.kind)} {s.number}
-                        {s.session_date ? ` · ${formatDate(s.session_date)}` : ""} · {s.made_by === "gemini" ? "Gemini" : "Claude"}
+                        {s.session_date ? ` · ${formatDate(s.session_date)}` : ""}
                       </span>
                     </span>
                     <span className="text-muted">‹</span>

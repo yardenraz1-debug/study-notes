@@ -8,5 +8,6 @@
       "path": "/api/cron/daily",
       "schedule": "0 17 * * *"
     }
-  ]
+  ],
+  "buildCommand": "npm run lint && npm test && npm run build"
 }

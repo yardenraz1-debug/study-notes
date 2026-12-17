@@ -22,9 +22,8 @@ function sessionLabel(s?: string): string | undefined {
 }
 
 function matches(b: SheetBlock, q: string, filter: Filter): boolean {
-  if (b.type === "box" && filter !== "all" && b.tag && b.tag !== filter) return false;
+  if (b.type !== "prose" && filter !== "all" && b.tag && b.tag !== filter) return false;
   if (!q) return true;
-  if (b.type === "widget" && filter !== "all" && b.tag && b.tag !== filter) return false;
   const text = b.type === "box" ? `${b.title}\n${b.md}` : b.type === "widget" ? `${b.title}\n${b.hint ?? ""}` : b.md;
   return text.toLowerCase().includes(q);
 }
@@ -114,11 +113,11 @@ export function SheetView({
           counters[b.box_type] = (counters[b.box_type] ?? 0) + 1;
           return { b, idx, num: `${i + 1}.${counters[b.box_type]}` };
         });
-        return { ...s, si: i, n: i + 1, blocks: blocks.filter(({ b }) => matches(b, q, filter)) };
+        return { ...s, si: i, n: i + 1, blocks: blocks.filter(({ b }) => matches(b, q && `${s.title_he} ${s.topic}`.toLowerCase().includes(q) ? "" : q, filter)) };
       }),
     [sheet, q, filter],
   );
-  const shown = sections.filter((s) => s.blocks.some(({ b }) => b.type !== "prose") || (!q && filter === "all"));
+  const shown = sections.filter((s) => (filter === "all" ? s.blocks.length > 0 : s.blocks.some(({ b }) => b.type !== "prose")) || (!q && filter === "all"));
   const filtering = !!q || filter !== "all";
 
   async function save(ref: BlockRef, title: string | undefined, md: string) {
@@ -169,15 +168,22 @@ export function SheetView({
   };
 
   return (
-    <div className="space-y-4">
-      {toolbar}
-      {editable && slug && (
-        <button type="button" onClick={() => { setEditMode((m) => !m); setEditing(null); }} className={`${editMode ? btn.primary : btn.soft} w-full !py-2.5`}>
-          {editMode ? "סיום עריכה" : "עריכת הדף"}
-        </button>
-      )}
-      {editMode && <p className="text-[14px] text-muted">לחץ על ✎ ליד קופסה או פסקה. כל שמירה היא גרסה חדשה, ו-Claude ו-Gemini ישאירו את מה שערכת.</p>}
-
+    <div className="sheet-reader space-y-4">
+      <div className="read-tools">
+        <select aria-label="מעבר לפרק" disabled={!shown.length} value="" onChange={e => {
+          const el = document.getElementById(e.target.value);
+          if (el instanceof HTMLDetailsElement) el.open = true;
+          el?.scrollIntoView();
+        }}>
+          <option value="" disabled>מעבר לפרק ({shown.length})</option>
+          {!filtering && !!sheet.glossary?.length && <option value="glossary">מילון מושגים</option>}
+          {!filtering && !!sheet.refresher?.length && <option value="refresher">יסודות</option>}
+          {shown.map(s => <option key={s.n} value={`sec-${s.n}`}>{s.n}. {s.title_he}</option>)}
+        </select>
+        <button onClick={() => { document.getElementById("sheet-search")?.focus(); window.scrollTo(0,0); }}>חיפוש</button>
+        <button aria-label="לראש העמוד" onClick={() => window.scrollTo(0,0)}>↑</button>
+      </div>
+      <input id="sheet-search" className={field} aria-label="חיפוש בדף הסיכום" placeholder="חיפוש נושא, נוסחה או מושג" value={query} onChange={(e) => setQuery(e.target.value)} type="search" />
       <div className="flex rounded-2xl bg-accent-soft p-1 text-[15px]">
         {(
           [
@@ -189,6 +195,7 @@ export function SheetView({
           <button
             key={v}
             type="button"
+            aria-pressed={filter === v}
             onClick={() => setFilter(v)}
             className={`flex-1 rounded-xl py-2.5 font-medium transition ${filter === v ? "bg-card shadow-sm" : "text-muted"}`}
           >
@@ -196,46 +203,27 @@ export function SheetView({
           </button>
         ))}
       </div>
-      <input className={field} placeholder="חיפוש בדף הסיכום" value={query} onChange={(e) => setQuery(e.target.value)} type="search" />
+      {filtering && <div className="flex items-center justify-between text-sm">
+        <span role="status">פרקים שנמצאו: {shown.length}</span>
+        <button className={btn.soft} onClick={() => {setQuery(""); setFilter("all");}}>איפוס סינון</button>
+      </div>}
+      <details className="fold">
+        <summary>{editMode ? "מצב עריכה פעיל" : "עריכה, גרסאות וייצוא"}</summary>
+        <div className="space-y-3">
+      {toolbar}
+      {editable && slug && (
+        <button type="button" onClick={() => { setEditMode((m) => !m); setEditing(null); }} className={`${editMode ? btn.primary : btn.soft} w-full !py-2.5`}>
+          {editMode ? "סיום עריכה" : "עריכת הדף"}
+        </button>
+      )}
+      {editMode && <p className="text-[14px] text-muted">לחץ על ✎ ליד קופסה או פסקה. כל שמירה היא גרסה חדשה, ו-Claude ו-Gemini ישאירו את מה שערכת.</p>}
 
+
+          <Legend />
+        </div>
+      </details>
       {!filtering && (
         <>
-          <nav className="rounded-xl bg-card p-3 ring-1 ring-line">
-            <div className="mb-1 text-sm font-semibold text-muted">תוכן עניינים</div>
-            <ol className="space-y-1.5 text-[15px]">
-              {sheet.glossary?.length ? (
-                <li>
-                  <a href="#glossary" className="text-accent">
-                    מילון מושגים
-                  </a>
-                </li>
-              ) : null}
-              {sheet.refresher?.length ? (
-                <li>
-                  <a href="#refresher" className="text-accent">
-                    תזכורת: יסודות
-                  </a>
-                </li>
-              ) : null}
-              {sheet.sections.map((s, i) => {
-                const widgets = s.blocks.filter((b) => b.type === "widget").length;
-                return (
-                  <li key={i}>
-                    <a href={`#sec-${i + 1}`} className="flex items-center gap-2 rounded-lg py-0.5 text-accent active:bg-accent-soft">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[12px] font-bold">{i + 1}</span>
-                      <span className="min-w-0 flex-1"><BidiText text={s.title_he} /></span>
-                      {widgets > 0 && (
-                        <span className="shrink-0 rounded-full px-2 text-[11.5px] text-white" style={{ background: "var(--c-widget)" }} title="יש כאן בלוק אינטראקטיבי">
-                          ▶ {widgets}
-                        </span>
-                      )}
-                    </a>
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
-          <Legend />
           {sheet.glossary?.length ? (
             <details id="glossary" className="rounded-xl bg-card p-3 ring-1 ring-line">
               <summary className="font-semibold text-accent">מילון מושגים ({sheet.glossary.length})</summary>
@@ -262,7 +250,7 @@ export function SheetView({
 
       {shown.length === 0 && <p className="py-8 text-center text-muted">לא נמצא דבר בסינון הזה</p>}
       {shown.map((s) => (
-        <details key={s.n} id={`sec-${s.n}`} open className="group scroll-mt-16">
+        <details key={`${s.n}-${q}-${filter}`} id={`sec-${s.n}`} open className="group scroll-mt-16">
           <summary className="flex items-center gap-2 border-b-2 border-accent/30 py-2 text-lg font-bold text-accent">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent text-[14px] text-background">{s.n}</span>
             <span className="flex-1"><BidiText text={s.title_he} /></span>
@@ -271,15 +259,6 @@ export function SheetView({
           <div className="mt-3 space-y-3">{s.blocks.map(({ b, idx, num }) => renderBlock(b, { section: s.si, block: idx }, num))}</div>
         </details>
       ))}
-      {!filtering && (
-        <a
-          href="#"
-          aria-label="לראש הדף"
-          className="fixed bottom-5 left-5 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-accent text-xl text-background shadow-lg active:scale-95"
-        >
-          ↑
-        </a>
-      )}
     </div>
   );
 }

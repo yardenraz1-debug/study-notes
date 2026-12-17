@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="he" dir="rtl" className={`${hebrew.variable} ${latin.variable} h-full antialiased`}>
       <body className="min-h-full">
-        <div className="mx-auto max-w-2xl px-4 pb-16">{children}</div>
+        <div className="app-shell mx-auto max-w-2xl px-4 pb-16">{children}</div>
       </body>
     </html>
   );
