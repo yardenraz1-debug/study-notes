@@ -1,3 +1,8 @@
+import tempfile
+import json
+import uuid
+from pathlib import Path
+from study import installation
 import unittest
 import time
 import jwt
@@ -29,3 +34,17 @@ class Trial(unittest.TestCase):
         for end in [b'', b'data: {"type":"response.failed"}', b'data: {"type":"response.incomplete"}']:
             with self.assertRaises(ValueError):
                 read_stream([line, end])
+
+    def test_installation_id(self):
+        with tempfile.TemporaryDirectory() as folder:
+            profile = Path(folder) / 'installation.json'
+            for old in [None, {'host': 'ab'*16, 'client': 'existing', 'sub': 'test'}]:
+                if old:
+                    profile.write_text(json.dumps(old))
+                info = installation(profile)
+                host = uuid.UUID(info['host'])
+                self.assertEqual(host.version, 4)
+                self.assertEqual(info['host'], host.urn)
+                self.assertEqual(info, installation(profile))
+                if old:
+                    self.assertEqual((info['client'], info['sub']), ('existing', 'test'))

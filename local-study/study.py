@@ -4,6 +4,8 @@ import hashlib
 import json
 import secrets
 import time
+import re
+import uuid
 import webbrowser
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -57,18 +59,28 @@ def callback(query, state, known):
     return client, single('code')
 
 
+def installation(profile):
+    info = json.loads(profile.read_text()) if profile.exists() else {}
+    # Repair the original trial's raw hex identifier once. Keep account fields.
+    if 'host' not in info or re.fullmatch(r'[0-9a-f]{32}', info['host']):
+        info['host'] = uuid.uuid4().urn
+        temp = profile.with_name(secrets.token_hex(16))
+        temp.write_text(json.dumps(info))
+        temp.replace(profile)
+    return info
+
+
 def login():
     directory = Path.home() / '.study-notes-local'
     directory.mkdir(mode=0o700, exist_ok=True)
     profile = directory / 'installation.json'
-    info = json.loads(profile.read_text()) if profile.exists() else {'host': secrets.token_hex(16)}
+    info = installation(profile)
 
     def persist():
         temp = directory / secrets.token_hex(16)
         temp.write_text(json.dumps(info))
         temp.replace(profile)
 
-    persist()
     state, nonce, verifier = [secrets.token_urlsafe(48) for _ in range(3)]
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
     result = {}
