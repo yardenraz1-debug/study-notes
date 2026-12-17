@@ -11,6 +11,15 @@ export type Mode = "lab" | "quick";
 export type PracticeData = { id: string; labs: Lab[]; items: Question[] };
 type Card = { question: Question; order: number[] };
 
+function explain(md: string, order: number[]) {
+  // Older notes cite zero-based option indices, including grouped references.
+  return md.replace(/תשוב(?:ה|ות)\s+\d+(?:(?:\s*,\s*|\s+ו[-־]?\s*)\d+)*/g,
+    group => group.replace(/\d+/g, index => {
+      const position = order.indexOf(Number(index));
+      return position < 0 ? index : String(position + 1);
+    }));
+}
+
 function round(items: Question[], key: string) {
   let due: string[] = [];
   try {
@@ -24,6 +33,7 @@ function round(items: Question[], key: string) {
 export function Practice({data, mode, change, launcher}: {
   launcher: Ref<(mode:Mode)=>void>; data: PracticeData; mode: Mode | null; change: (mode:Mode|null)=>void;
 }) {
+  const readingY = useRef(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
@@ -51,7 +61,10 @@ export function Practice({data, mode, change, launcher}: {
   useEffect(()=>{
     const d=dialog.current;
     if(!d || !mode) return;
-    if(!d.open) d.showModal();
+    if(!d.open) {
+      readingY.current=window.scrollY;
+      d.showModal();
+    }
     const prior=document.body.style.overflow;
     document.body.style.overflow="hidden";
     return ()=>{document.body.style.overflow=prior};
@@ -97,7 +110,7 @@ export function Practice({data, mode, change, launcher}: {
       </button>}
     </div>
     <dialog ref={dialog} className="try-panel" aria-label="תרגול במפגש"
-      onClose={()=>change(null)} onClick={e=>{if(e.target===dialog.current) dialog.current?.close()}}>
+      onClose={()=>{change(null); window.scrollTo({top:readingY.current,behavior:"instant"})}} onClick={e=>{if(e.target===dialog.current) dialog.current?.close()}}>
       <div className="try-shell">
         <header>
           {lab && <button aria-pressed={mode==="lab"} onClick={()=>open("lab")}>מעבדה</button>}
@@ -124,13 +137,13 @@ export function Practice({data, mode, change, launcher}: {
                 const right=selected && n===q.correct_index;
                 const wrong=selected && n===answer && !right;
                 return <button key={n} disabled={selected} data-state={right?"ok":wrong?"miss":""} onClick={()=>choose(n)}>
-                  <span>{right?"✓":wrong?"×":j+1}</span><div><Md dir="auto">{q.options![n]}</Md></div>
+                  <span>{(j+1)+(right?" ✓":wrong?" ×":"")}</span><div><Md dir="auto">{q.options![n]}</Md></div>
                 </button>;
               })}
             </div>
             {selected && <div tabIndex={-1} ref={feedback} className="try-feedback">
               <strong>{correct?"נכון!":"כדאי לחזור על זה. התשובה הנכונה מסומנת ב־✓"}</strong>
-              {q.explanation_md && <Md dir="auto">{q.explanation_md}</Md>}
+              {q.explanation_md && <Md dir="auto">{explain(q.explanation_md,cards[pos].order)}</Md>}
               <div className="try-buttons">
                 {lab && <button onClick={()=>open("lab")}>לנסות במעבדה</button>}
                 <button className="go" onClick={()=>{setPos(p=>p+1);setAnswer(null)}}>{pos+1===cards.length?"לסיכום":"לשאלה הבאה"} ←</button>
