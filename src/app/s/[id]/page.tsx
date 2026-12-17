@@ -1,3 +1,4 @@
+import { Reader } from "@/components/Reader";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { TopBar, btn, card, formatDate } from "@/components/ui";
@@ -26,14 +27,14 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   }
   const { session: s, course, concepts, questions } = data;
   return (
-    <main>
+    <main className="lesson">
       <TopBar back={`/c/${course.slug}`} title={`${kindLabel(s.kind)} ${s.number}`} />
       <h1 className="text-xl font-bold text-accent" dir="auto">
         {s.title}
       </h1>
       <p className="mt-1 text-[14px] text-muted">
         {course.name_he}
-        {s.session_date ? ` · ${formatDate(s.session_date)}` : ""} · נוצר ב-{s.made_by === "gemini" ? "Gemini" : "Claude"} · {questions} שאלות
+        {s.session_date ? ` · ${formatDate(s.session_date)}` : ""} · {questions} שאלות
       </p>
 
       {s.summary && (
@@ -42,30 +43,27 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         </div>
       )}
 
-      {questions > 0 && (
-        <Link href={`/c/${course.slug}/test?s=${s.id}`} className={`${btn.primary} mt-4 w-full`}>
-          מבחן על המפגש
-        </Link>
-      )}
-
+      <div className="book-actions my-4">
+        <Link href={`/c/${course.slug}/sheet`}>דף הסיכום</Link>
+        {questions > 0 && <Link href={`/c/${course.slug}/test?s=${s.id}`}>מבחן על המפגש</Link>}
+      </div>
       {concepts.length > 0 && (
-        <section className="mt-6 space-y-3">
-          <h2 className="text-lg font-bold text-accent">מה נלמד ({concepts.length})</h2>
-          {concepts.map((c) => (
-            <Box key={c.key} kind={c.box_type} title={c.title} md={c.body_md} />
-          ))}
-        </section>
-      )}
-
-      {s.transcript_md && (
-        <details className={`${card} mt-6 p-4`}>
-          <summary className="font-bold text-accent">התמליל המלא של החומר</summary>
-          <Md dir="auto" className="mt-3">
-            {s.transcript_md}
-          </Md>
-          {s.source_files?.length ? <p className="mt-3 text-[12.5px] text-muted" dir="ltr">{s.source_files.join(", ")}</p> : null}
+        <details className="fold mb-4" open={!s.transcript_md}>
+          <summary>מושגים מרכזיים ({concepts.length})</summary>
+          <div className="space-y-3">
+            {concepts.map((c) => <Box key={c.key} kind={c.box_type} title={c.title} md={c.body_md} />)}
+          </div>
         </details>
       )}
+      {s.transcript_md && (
+        <Reader key={s.id}>
+          <Md>{s.transcript_md}</Md>
+        </Reader>
+      )}
+      {questions > 0 && s.transcript_md && (
+        <Link href={`/c/${course.slug}/test?s=${s.id}`} className={`${btn.primary} mt-4 w-full`}>לתרגול השאלות</Link>
+      )}
+      {!!s.source_files?.length && <p className="mt-4 break-words text-sm text-muted" dir="ltr">{s.source_files.join(", ")}</p>}
     </main>
   );
 }

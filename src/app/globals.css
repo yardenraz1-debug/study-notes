@@ -196,3 +196,80 @@ main { animation: rise 0.22s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   main, .rise, .pop, .ring-arc, .skeleton { animation: none; }
 }
+
+/* Course library and long-form reading */
+:root { --ink: #173456; --sea: #106b66; --paper: #f4f7fa; --background: var(--paper); }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #d6e7ff; --sea: #76dac9; --paper: #101924; }
+}
+.app-shell:has(.desk) { max-width: 1120px; }
+.app-shell:has(.lesson,.sheet-reader,.course-page) { max-width: 840px; }
+main > header { border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+button:not(:disabled), select { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--c-formula); outline-offset: 3px; }
+.wordmark,.import-note,.settings-link,.daily,.book-top,.book-progress,.book-actions,.read-tools,.fold > summary {
+  display:flex; align-items:center; gap:12px;
+}
+.wordmark { font-size:22px; color:var(--ink); font-weight:800; gap:9px; }
+.book-mark { width:26px; height:24px; background:linear-gradient(90deg,var(--sea) 46%,transparent 46% 54%,var(--ink) 54%); clip-path:polygon(0 0,50% 12%,100% 0,100% 88%,50% 100%,0 88%); }
+.import-note,.settings-link { min-height:44px; justify-content:center; color:var(--ink); border-radius:12px; }
+.import-note { font-weight:600; font-size:14px; padding:0 10px; }
+.settings-link { width:44px; font-size:22px; background:var(--card); border:1px solid var(--line); }
+.welcome { margin:clamp(22px,4vw,46px) 0 24px; }
+.welcome h1,.lesson h1 { font-size:clamp(26px,4vw,36px); font-weight:800; color:var(--ink); line-height:1.35; margin-top:5px; }
+.daily { background:radial-gradient(circle at 24% 160%,#227d79,transparent 48%),linear-gradient(115deg,#164962,#162e50); color:white; border-radius:22px; padding:clamp(20px,3vw,34px); flex-wrap:wrap; justify-content:space-between; }
+.daily span { font-size:14px; color:#bdece5; font-weight:600; }
+.daily h2 { font-size:clamp(21px,3vw,26px); font-weight:700; margin-top:6px; }
+.daily strong { background:#d2f6e9; color:#123c41; padding:12px 20px; border-radius:13px; font-size:15px; }
+.library-heading { margin:30px 0 15px; font-size:21px; font-weight:750; color:var(--ink); }
+.library-grid { display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr)); }
+.course-book { --tint:#4066be; display:flex; flex-direction:column; background:var(--card); border-radius:20px; border:1px solid var(--line); box-shadow:0 4px 16px #17294908; padding:18px; min-width:0; }
+.course-book[data-course="comp-arch"] { --tint:#087f75; }
+.course-book[data-course="mashov"] { --tint:#9961b0; }
+.book-top { align-items:start; justify-content:space-between; padding:18px; margin:-18px -18px 0; border-radius:20px 20px 0 0; background:color-mix(in srgb,var(--tint) 10%,var(--card)); color:var(--ink); }
+.book-top h3 { font-weight:750; font-size:20px; line-height:1.4; }
+.book-top p,.last-note span,.book-progress { font-size:14px; color:var(--muted); }
+.book-top p { margin-top:6px; }
+.book-progress { padding:14px 0; }
+.book-progress p { color:var(--sea); font-weight:600; }
+.last-note { display:grid; gap:4px; border-top:1px solid var(--line); padding:14px 0 18px; margin-top:auto; }
+.last-note bdi { font-weight:600; text-align:right; overflow-wrap:anywhere; }
+.book-actions { gap:8px; }
+.book-actions a,.read-tools button,.read-tools select { border-radius:12px; min-height:44px; color:var(--ink); font-size:15px; font-weight:600; background:var(--accent-soft); padding:10px; text-align:center; }
+.book-actions a { flex:1; }
+.book-actions a:first-child { background:var(--accent); color:var(--background); }
+@media (hover:hover) {
+  .last-note:hover bdi,.book-top:hover h3,.import-note:hover { text-decoration:underline; text-underline-offset:4px; }
+  .book-actions a:hover,.daily:hover strong,.read-tools button:hover { filter:brightness(.92); }
+  .lift:hover { transform:translateY(-2px); box-shadow:0 6px 20px #14294014; }
+}
+.fold { background:var(--card); border:1px solid var(--line); border-radius:14px; padding-inline:15px; }
+.fold > summary { min-height:50px; justify-content:space-between; font-weight:600; color:var(--ink); }
+.fold > summary::after,.sheet-reader #glossary summary::after { content:"＋"; float:left; }
+.fold[open] > summary::after,.sheet-reader #glossary[open] summary::after { content:"−"; }
+.fold[open] { padding-bottom:15px; }
+.read-tools { position:sticky; top:60px; z-index:12; padding:7px 0; background:var(--background); gap:6px; }
+.read-tools select { flex:1; min-width:0; width:0; text-align:start; background:var(--card); border:1px solid var(--line); text-overflow:ellipsis; }
+.read-tools button { min-width:44px; }
+.read-tools button[aria-pressed=true] { color:var(--background); background:var(--accent); }
+.read-line { position:absolute; bottom:0; right:0; width:100%; height:3px; background:var(--sea); transform-origin:right; transform:scaleX(0); }
+.reader article { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:clamp(15px,3vw,34px); }
+.reader .md { font-size:17px; line-height:1.85; }
+.reader .large .md { font-size:20px; }
+.reader .large :is(table,pre) { font-size:16px; }
+.reader :is(h1,h2,h3,h4),.sheet-reader [id] { scroll-margin-top:134px; }
+.reader .md :is(h2,h3) { color:var(--ink); line-height:1.5; font-size:1.2em; padding-top:1.1em; border-top:1px solid var(--line); margin-top:1.5em; }
+.reader .md > :first-child { margin-top:0; padding-top:0; border:0; }
+.md li + li { margin-top:.5em; }
+.md th { background:var(--accent-soft); }
+.md tbody tr:nth-child(even) { background:color-mix(in srgb,var(--muted) 5%,transparent); }
+.sbox { border-radius:14px; background:var(--card); border:1px solid var(--line); border-inline-start:4px solid var(--c); }
+.sbox > .sbox-title { background:color-mix(in srgb,var(--c) 10%,var(--card)); color:var(--foreground); font-size:16px; padding:13px 16px; }
+.sbox > .sbox-body { padding:16px; }
+@media(max-width:480px) {
+  .read-tools :is(select,button) { font-size:14px; padding-inline:7px; }
+  .desk .library-grid { gap:14px; }
+  .daily strong { width:100%; text-align:center; }
+  .sbox > .sbox-body { padding:12px; }
+}
+@media(prefers-reduced-motion:reduce) { .lift { transition:none; } .lift:hover { transform:none; } }
