@@ -5,7 +5,7 @@ import { TopBar, btn, card, formatDate } from "@/components/ui";
 import { SetupNeeded } from "@/components/SetupNeeded";
 import { Box } from "@/components/Box";
 import { Md } from "@/components/Md";
-import { getSession } from "@/lib/server/study";
+import { latestSheet, sessionQuestions, getSession } from "@/lib/server/study";
 import { kindLabel } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +26,17 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     );
   }
   const { session: s, course, concepts, questions } = data;
+  const [sheet, pool] = await Promise.all([
+    latestSheet(course.id).catch(() => null),
+    sessionQuestions(s.id).catch(() => []),
+  ]);
+  const labs = (sheet?.content.sections ?? []).flatMap(section => section.blocks)
+    .filter(b => b.type === "widget")
+    .filter(b => b.session === s.kind + "-" + s.number);
+  const items = pool.filter(q => q.kind === "mcq" && q.options && q.options.length >= 2 &&
+    q.correct_index !== null && q.correct_index >= 0 && q.correct_index < q.options.length);
+  const text = s.transcript_md || "";
+  const body = labs.length ? text.replace(/^\[תרגול אינטראקטיבי[^\n]*\]\(\/c\/[^\n]+\)\s*/, "") : text;
   return (
     <main className="lesson">
       <TopBar back={`/c/${course.slug}`} title={`${kindLabel(s.kind)} ${s.number}`} />
@@ -56,8 +67,8 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         </details>
       )}
       {s.transcript_md && (
-        <Reader key={s.id}>
-          <Md>{s.transcript_md}</Md>
+        <Reader key={s.id} practice={{ id:s.id, labs, items }}>
+          <Md>{body}</Md>
         </Reader>
       )}
       {questions > 0 && s.transcript_md && (

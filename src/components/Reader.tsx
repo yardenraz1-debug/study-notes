@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export function Reader({children}: {children: ReactNode}) {
+import { Practice, type Mode, type PracticeData } from "./Practice";
+
+export function Reader({children,practice}: {children: ReactNode; practice?: PracticeData}) {
+  const [mode, setMode] = useState<Mode|null>(null);
+  const openPractice = useRef<((mode:Mode)=>void)|null>(null);
+  const last = useRef<Mode>(practice?.labs.length ? "lab":"quick");
+  const enabled = practice && (practice.labs.length>0 || practice.items.length>0);
   const article = useRef<HTMLElement>(null);
   const progress = useRef<HTMLDivElement>(null);
   const [large, setLarge] = useState(false);
@@ -50,10 +56,12 @@ export function Reader({children}: {children: ReactNode}) {
             {headings.map((title,i) => <option key={i} value={i}>{title}</option>)}
           </select>
         ) : <strong className="flex-1">סיכום המפגש</strong>}
-        <button aria-pressed={large} onClick={() => setLarge(!large)}>{large ? "גודל רגיל" : "הגדלת טקסט"}</button>
+        {enabled && <button style={{background:"var(--sea)",color:"var(--card)"}} aria-haspopup="dialog" onClick={()=>openPractice.current?.(last.current)}>תרגול</button>}
+        <button aria-label={large?"גודל רגיל":"הגדלת טקסט"} aria-pressed={large} onClick={() => setLarge(!large)}>{large ? "א−" : "א+"}</button>
         <button aria-label="לראש העמוד" onClick={() => window.scrollTo(0,0)}>↑</button>
         <div className="read-line" ref={progress} />
       </div>
+      {enabled && <Practice data={practice} mode={mode} launcher={openPractice} change={next=>{if(next) last.current=next;setMode(next)}} />}
       <article ref={article} className={large ? "large" : ""}>{children}</article>
     </div>
   );

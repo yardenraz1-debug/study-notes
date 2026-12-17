@@ -273,3 +273,54 @@ button:not(:disabled), select { cursor: pointer; }
   .sbox > .sbox-body { padding:12px; }
 }
 @media(prefers-reduced-motion:reduce) { .lift { transition:none; } .lift:hover { transform:none; } }
+
+/* In-note practice */
+.try-row,.try-buttons,.try-shell>header,.try-track { display:flex; gap:9px; align-items:center; }
+.try-row { margin:8px 0 16px; flex-wrap:wrap; align-items:stretch; }
+.try-row button { flex:1 1 205px; display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:16px; padding:13px; text-align:start; color:var(--ink); background:var(--card); }
+.try-row button:first-child { background:color-mix(in srgb,var(--sea) 7%,var(--card)); border-color:color-mix(in srgb,var(--sea) 32%,var(--line)); }
+.try-row button>span:first-child,.try-options button>span { display:grid; place-items:center; border-radius:50%; width:32px; height:32px; flex:none; font-weight:750; background:var(--accent-soft); color:var(--ink); }
+.try-row button:first-child>span:first-child { background:var(--sea); color:var(--card); }
+.try-row small { display:block; color:var(--muted); line-height:1.45; margin-top:3px; }
+.try-panel { margin:auto; width:min(680px,94vw); max-width:100%; max-height:94dvh; color:var(--foreground); background:var(--card); border:1px solid var(--line); border-radius:22px; padding:0; box-shadow:0 22px 90px #051b3544; }
+.try-panel::backdrop { background:rgb(7 21 42 / .56); backdrop-filter:blur(4px); }
+.try-shell { max-height:90dvh; display:flex; flex-direction:column; }
+.try-shell>header { padding:10px 14px; border-bottom:1px solid var(--line); flex:none; background:var(--paper); }
+.try-shell>header button,.try-buttons button,.try-body select { border-radius:12px; padding:9px 14px; font-weight:650; min-height:44px; color:var(--ink); }
+.try-shell>header button[aria-pressed=true],.try-buttons button,.try-body select { background:var(--accent-soft); }
+.try-shell>header .try-close { margin-inline-start:auto; font-size:25px; line-height:1; min-width:44px; }
+.try-body { overflow:auto; overscroll-behavior:contain; padding:clamp(14px,3vw,24px); outline:none; }
+.try-body select { width:100%; margin-bottom:12px; }
+.try-buttons { flex-wrap:wrap; margin-top:18px; }
+.try-buttons .go { background:var(--sea); color:var(--card); }
+.try-caption { color:var(--muted); font-size:14px; }
+.try-track { margin:10px 0 18px; }
+.try-track i { flex:1; height:5px; border-radius:9px; background:var(--line); }
+.try-track i[data-state=now] { background:var(--accent); }
+.try-panel [data-state=ok] { --mark:var(--sea); }
+.try-panel [data-state=miss] { --mark:light-dark(#ac472a,#ffa786); }
+.try-track i:is([data-state=miss],[data-state=ok]) { background:var(--mark); }
+.try-question { font-weight:650; color:var(--ink); }
+.try-options { display:grid; gap:9px; margin:18px 0; }
+.try-options button { display:flex; gap:12px; padding:12px; align-items:center; text-align:start; min-width:0; border-radius:14px; border:1px solid var(--line); }
+.try-options button>div { min-width:0; overflow-wrap:anywhere; }
+.try-options button:is([data-state=ok],[data-state=miss]) { border-color:var(--mark); background:color-mix(in srgb,var(--mark) 7%,var(--card)); }
+.try-options button:is([data-state=ok],[data-state=miss])>span { color:var(--card); background:var(--mark); }
+.try-feedback,.try-end { padding:16px; border-radius:15px; background:var(--paper); }
+.try-feedback strong,.try-end strong { display:block; margin-bottom:8px; color:var(--ink); }
+.try-end strong { font-size:28px; }
+.try-panel .md { line-height:1.55; font-size:16px; }
+.try-panel .md p { margin:0; }
+@media (hover:hover) {
+  .try-row button:hover,.try-options button:enabled:hover { border-color:var(--sea); box-shadow:0 2px 8px #1234; }
+}
+@media(max-width:560px) {
+  .try-panel { margin:auto 0 0; width:100%; border-radius:20px 20px 0 0; }
+  .try-body { padding-bottom:calc(18px + env(safe-area-inset-bottom)); }
+  .try-shell>header { gap:4px; }
+  .try-shell>header button { padding-inline:10px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .try-panel[open] { animation:try-enter .18s ease-out; }
+  @keyframes try-enter { from { transform:translateY(15px); opacity:.5; } }
+}
