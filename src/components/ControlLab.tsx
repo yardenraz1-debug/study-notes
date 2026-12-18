@@ -1,5 +1,6 @@
 "use client";
 
+import { Nichols } from "./Nichols";
 import { useState, useId } from "react";
 import { loop, step, inverse } from "@/lib/curves";
 
@@ -52,7 +53,7 @@ function Dial({label,value,min,max,delta=1,update,unit=""}:{
       onChange={e=>update(Number(e.target.value))}/></label>;
 }
 
-const names=["בודה והשהיה","ריסון","אפס ימני"];
+const names=["בודה והשהיה","ריסון","אפס ימני","ניקולס"];
 function Experiment({mode}:{mode:number}) {
   const [k,setK]=useState(40);
   const [delay,setDelay]=useState(0);
@@ -106,12 +107,12 @@ export function ControlLab() {
   return <section className="control-lab">
     <button className="lab-open" aria-expanded={open} onClick={()=>setOpen(!open)}>
       <svg width="56" height="38" viewBox="0 0 56 38" aria-hidden="true"><path d="M2 29H54M2 12H54" stroke="#648499" strokeDasharray="3 3"/><path d="M2 32C9 32 8 1 17 5S24 25 33 20S38 12 54 14" stroke="#65ead1" fill="none" strokeWidth="2.5"/></svg>
-      <span><b>מעבדת משוב</b><small>בודה, תגובת מדרגה ואפס ימני</small></span><strong>{open?"−":"＋"}</strong>
+      <span><b>מעבדת משוב</b><small>בודה, ניקולס, ריסון ואפס ימני</small></span><strong>{open?"−":"＋"}</strong>
     </button>
     {open && <div className="lab-controls">
       <div className="lab-tabs">{names.map((n,i)=><button key={n} aria-pressed={i===mode} onClick={()=>setMode(i)}>{n}</button>)}
         <button onClick={()=>setReset(reset+1)}>איפוס</button></div>
-      <Experiment key={mode+"-"+reset} mode={mode}/>
+      {mode===3 ? <Nichols key={reset}/> : <Experiment key={mode+"-"+reset} mode={mode}/>}
     </div>}
   </section>;
 }

@@ -115,3 +115,34 @@ export function seeded(seed: string): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+export const DAILY_SIZE = 7;
+export function localDay(date = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Jerusalem"}).format(date);
+}
+
+// Advance through a shuffled deck by seven each local date. Independent of DB row order.
+export function dailyDeck<T extends {id:string}>(rows:T[],course:string,date:string) {
+  if (!rows.length) return [];
+  const pool = shuffle([...rows].sort((a,b)=>a.id.localeCompare(b.id)),seeded(course));
+  const offset = Math.floor(Date.parse(date+"T00:00:00Z")/86400000)*DAILY_SIZE;
+  return shuffle(Array.from({length:Math.min(DAILY_SIZE,pool.length)},(_,i)=>pool[(offset+i)%pool.length]),seeded(date+course));
+}
+
+export function dailyScore(ids:string[],attempts:{answers:Answer[]}[]) {
+  if(!ids.length) return null;
+  const match=attempts.find(a=>Array.isArray(a.answers) && a.answers.length===ids.length &&
+    a.answers.every((v,i)=>v.question_id===ids[i]));
+  return match ? match.answers.filter(v=>v.correct).length : null;
+}
+
+export function explainOrder(md: string, order: number[]) {
+  if (!order.length) return md;
+  // Older notes cite zero-based option indices, including grouped references.
+  return md.replace(/תשוב(?:ה|ות)\s+\d+(?:(?:\s*,\s*|\s+ו[-־]?\s*)\d+)*/g,
+    group => group.replace(/\d+/g, index => {
+      const position = order.indexOf(Number(index));
+      return position < 0 ? index : String(position + 1);
+    }));
+}
+

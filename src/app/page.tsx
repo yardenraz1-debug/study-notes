@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Ring, TopBar } from "@/components/ui";
 import { SetupNeeded } from "@/components/SetupNeeded";
-import { listCourses, reviewDue, type CourseCard } from "@/lib/server/study";
+import { listCourses, dailyPlan, type CourseCard } from "@/lib/server/study";
 import { scoreTone } from "@/lib/quiz";
 import { kindLabel } from "@/lib/types";
 
@@ -14,14 +14,14 @@ function greeting(): string {
 
 export default async function Home() {
   let courses: CourseCard[] = [];
-  let due = false;
+  let plan: Awaited<ReturnType<typeof dailyPlan>> = [];
   let error: unknown = null;
   try {
-    [courses, due] = await Promise.all([listCourses(), reviewDue()]);
+    [courses, plan] = await Promise.all([listCourses(), dailyPlan()]);
   } catch (e) {
     error = e;
   }
-  const target = courses.find((c) => c.questions > 0);
+  const left = plan.filter(c=>c.score===null);
   const today = new Intl.DateTimeFormat("he-IL", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jerusalem" }).format(new Date());
 
   return (
@@ -36,15 +36,15 @@ export default async function Home() {
             <div className="text-sm text-muted">{today}</div>
             <h1>{greeting()}, ירדן</h1>
           </div>
-          {due && target && (
-            <Link href={`/c/${target.slug}/test`} className="daily lift">
-              <div>
-                <span>חזרה יומית · {Math.min(10, target.questions)} שאלות</span>
-                <h2>{target.name_he}</h2>
-              </div>
-              <strong>להתחלת המבחן ←</strong>
-            </Link>
-          )}
+          {plan.length>0 && <section className="day-set">
+            <header><h2>{left.length ? "החזרה היומית שלי" : "כל הקורסים הושלמו היום ✓"}</h2>
+              <span>{plan.length-left.length} מתוך {plan.length} קורסים</span></header>
+            <div>{plan.map(c=><a key={c.id} data-done={c.score!==null}
+              href={c.score===null ? `/c/${c.slug}/test?daily=1` : `/c/${c.slug}`}>
+              <b>{c.name_he}</b>
+              <span>{c.score===null ? `${c.ids.length} שאלות · להתחלה ←` : `✓ ${c.score} מתוך ${c.ids.length} נכונות · לקורס`}</span>
+            </a>)}</div>
+          </section>}
           <h2 className="library-heading">הקורסים שלי</h2>
           {!courses.length && <Link className="underline" href="/import">ייבוא הסיכום הראשון</Link>}
           <ul className="library-grid">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useImperativeHandle, type Ref, useEffect, useRef, useState } from "react";
-import { shuffle, type Question } from "@/lib/quiz";
+import { explainOrder as explain, shuffle, type Question } from "@/lib/quiz";
 import type { SheetBlock } from "@/lib/types";
 import { WidgetFrame } from "./WidgetFrame";
 import { Md } from "./Md";
@@ -10,15 +10,6 @@ export type Lab = Extract<SheetBlock, {type:"widget"}>;
 export type Mode = "lab" | "quick";
 export type PracticeData = { id: string; labs: Lab[]; items: Question[] };
 type Card = { question: Question; order: number[] };
-
-function explain(md: string, order: number[]) {
-  // Older notes cite zero-based option indices, including grouped references.
-  return md.replace(/תשוב(?:ה|ות)\s+\d+(?:(?:\s*,\s*|\s+ו[-־]?\s*)\d+)*/g,
-    group => group.replace(/\d+/g, index => {
-      const position = order.indexOf(Number(index));
-      return position < 0 ? index : String(position + 1);
-    }));
-}
 
 function round(items: Question[], key: string) {
   let due: string[] = [];

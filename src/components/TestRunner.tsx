@@ -4,10 +4,10 @@
 // explanation. Open question: think first, then "show answer", then mark yourself.
 // At the end the result is saved (strength per concept) and the mistakes are listed.
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Md } from "./Md";
 import { Ring, btn, card } from "./ui";
-import { optionOrder, percent, scoreTone, seeded, type Answer, type Question } from "@/lib/quiz";
+import { explainOrder, optionOrder, percent, scoreTone, seeded, type Answer, type Question } from "@/lib/quiz";
 
 type Concepts = Record<string, { title: string; topic: string }>;
 
@@ -20,6 +20,7 @@ function verdict(p: number): string {
 }
 
 export function TestRunner({
+  daily,
   slug,
   kind,
   title,
@@ -27,6 +28,7 @@ export function TestRunner({
   concepts,
   againHref,
 }: {
+  daily?: {date:string;next?:string;name?:string};
   slug: string;
   kind: "session" | "review";
   title: string;
@@ -46,17 +48,38 @@ export function TestRunner({
   const [revealed, setRevealed] = useState(false);
   const [saved, setSaved] = useState<"no" | "saving" | "yes" | "error">("no");
 
+  const draftKey = daily ? "study:daily:"+slug : "";
+  const deck = daily?.date + "/" + questions.map(q=>q.id).join(",");
+  useEffect(()=>{
+    if(!draftKey) return;
+    const frame=requestAnimationFrame(()=>{
+      try {
+        const draft=JSON.parse(localStorage.getItem(draftKey)||"null");
+        if(draft?.deck!==deck || !Array.isArray(draft.answers) || !draft.answers.length ||
+          draft.answers.length>=questions.length ||
+          !draft.answers.every((a:Answer,j:number)=>a.question_id===questions[j].id && typeof a.correct==="boolean")) return;
+        setAnswers(draft.answers);
+        setI(draft.answers.length);
+      } catch { /* storage unavailable */ }
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[deck,draftKey,questions]);
+
   const done = answers.length === questions.length;
   const q = questions[i];
 
   function answer(correct: boolean) {
     const next = [...answers, { question_id: q.id, concept_key: q.concept_key, correct }];
     setAnswers(next);
+    if(draftKey && next.length<questions.length) {
+      try {localStorage.setItem(draftKey,JSON.stringify({deck,answers:next}));} catch { /* optional */ }
+    }
     if (next.length === questions.length) save(next);
   }
 
   function next() {
-    setI((n) => n + 1);
+    setI(i + 1);
+    window.scrollTo({top:0,behavior:"instant"});
     setChosen(null);
     setRevealed(false);
   }
@@ -65,6 +88,9 @@ export function TestRunner({
     setSaved("saving");
     try {
       const res = await fetch("/api/attempt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, kind, answers: all }) });
+      if(res.ok && draftKey) {
+        try { localStorage.removeItem(draftKey); } catch { /* optional */ }
+      }
       setSaved(res.ok ? "yes" : "error");
     } catch {
       setSaved("error");
@@ -98,6 +124,12 @@ export function TestRunner({
           </div>
         </div>
 
+        {saved==="error" && <button className={btn.primary} onClick={()=>save(answers)}>ניסיון שמירה נוסף</button>}
+        {daily && saved==="yes" && <div className="space-y-2">
+          {daily.next && <a className={btn.primary+" w-full"} href={`/c/${daily.next}/test?daily=1`}>המשך לקורס הבא · {daily.name} ←</a>}
+          <a className={btn.ghost+" w-full"} href="/">לחזרה היומית שלי</a>
+        </div>}
+
         {wrong.length > 0 && (
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-accent">מה לחזור עליו ({wrong.length})</h2>
@@ -118,7 +150,7 @@ export function TestRunner({
                       </div>
                     ) : null}
                     {qq.kind === "open" && qq.answer_md ? <Md>{qq.answer_md}</Md> : null}
-                    {qq.explanation_md ? <Md className="text-[15px]">{qq.explanation_md}</Md> : null}
+                    {qq.explanation_md ? <Md className="text-[15px]">{explainOrder(qq.explanation_md,orders[questions.indexOf(qq)])}</Md> : null}
                     {c && (
                       <Link href={`/c/${slug}/sheet?q=${encodeURIComponent(c.title)}`} className="inline-block text-[14px] text-accent underline">
                         בדף הסיכום: {c.title}
@@ -152,7 +184,7 @@ export function TestRunner({
       <div>
         <div className="flex justify-between text-[14px] text-muted">
           <span>
-            שאלה {i + 1} מתוך {questions.length}
+            {daily && "חזרה יומית · "}שאלה {i + 1} מתוך {questions.length}
           </span>
           <span>{q.kind === "mcq" ? "אמריקאית" : "פתוחה"}</span>
         </div>
@@ -218,7 +250,7 @@ export function TestRunner({
               <div className="mb-1 font-bold" style={{ color: chosen === q.correct_index ? GOOD : BAD }}>
                 {chosen === q.correct_index ? "נכון!" : "לא נכון"}
               </div>
-              {q.explanation_md && <Md className="text-[15px]">{q.explanation_md}</Md>}
+              {q.explanation_md && <Md className="text-[15px]">{explainOrder(q.explanation_md,order)}</Md>}
             </div>
           )}
         </div>

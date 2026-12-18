@@ -2,7 +2,7 @@
 import "server-only";
 import { db, must } from "./db";
 import type { Concept, Course, Session, Sheet } from "../types";
-import { mastery, pickReview, WEAK, type Answer, type Question } from "../quiz";
+import { dailyDeck, dailyScore, localDay, mastery, pickReview, WEAK, type Answer, type Question } from "../quiz";
 
 export type CourseCard = Course & {
   sessions: number;
@@ -238,12 +238,31 @@ export async function recordAttempt(courseId: string, kind: "session" | "review"
   return must(await db().rpc("record_attempt", { p_course: courseId, p_kind: kind, p_answers: answers })) as { correct: number; total: number };
 }
 
-/** True when there is something to review and no test was taken today (Israel time). */
-export async function reviewDue(): Promise<boolean> {
-  const q = await db().from("questions").select("id", { count: "exact", head: true });
-  if (!q.count) return false;
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());
-  const last = must(await db().from("attempts").select("taken_at").order("taken_at", { ascending: false }).limit(1)) as { taken_at: string }[];
-  if (!last[0]) return true;
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date(last[0].taken_at)) !== today;
+/** Only today's matching deck completes a course. Keep ordinary tests independent. */
+export async function dailyPlan() {
+  const now = new Date();
+  const date = localDay(now);
+  const [courses,questions,reviews] = await Promise.all([
+    db().from("courses").select("id,slug,name_he").order("created_at"),
+    db().from("questions").select("course_id,id"),
+    db().from("attempts").select("course_id,answers,taken_at").eq("test_kind","review")
+      .gte("taken_at",new Date(now.getTime()-26*3600000).toISOString()).order("taken_at",{ascending:false}),
+  ]);
+  const qs = must(questions) as {course_id:string;id:string}[];
+  const attempts=(must(reviews) as {course_id:string;answers:Answer[];taken_at:string}[])
+    .filter(a=>localDay(new Date(a.taken_at))===date);
+  return (must(courses) as Pick<Course,"id"|"slug"|"name_he">[]).map(c=>{
+    const ids=dailyDeck(qs.filter(q=>q.course_id===c.id),c.id,date).map(q=>q.id);
+    return {...c,date,ids,score:dailyScore(ids,attempts.filter(a=>a.course_id===c.id))};
+  }).filter(c=>c.ids.length);
+}
+
+export async function dailyQuestions(courseId:string, ids:string[]) {
+  if (!ids.length) return [];
+  const rows=must(await db().from("questions").select(QUESTION_COLS).eq("course_id",courseId).in("id",ids)) as Question[];
+  return ids.flatMap(id=>rows.filter(q=>q.id===id));
+}
+
+export async function reviewDue() {
+  return (await dailyPlan()).some(c=>c.score===null);
 }

@@ -1,3 +1,4 @@
+import { TraceLab } from "@/components/TraceLab";
 import { ControlLab } from "@/components/ControlLab";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -73,7 +74,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
         {level ? <Ring percent={level.percent} tone={scoreTone(level.percent)} size={84} stroke={8} sub="שליטה" /> : <span className="text-sm text-muted">עדיין לא נבחנת</span>}
       </div>
 
-      {slug === "mashov" && <ControlLab />}
+      {slug === "mashov" ? <ControlLab /> : <TraceLab slug={slug} />}
       <div className="mt-3 grid grid-cols-2 gap-3">
         <Link href={`/c/${course.slug}/sheet`} className={`${card} lift rise flex flex-col p-4 active:bg-accent-soft`}>
           <span className="flex h-10 w-10 items-center justify-center rounded-xl text-xl text-white" style={{ background: "var(--c-formula)" }}>
