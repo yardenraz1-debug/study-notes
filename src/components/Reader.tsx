@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Practice, type Mode, type PracticeData } from "./Practice";
 
-export function Reader({children,practice}: {children: ReactNode; practice?: PracticeData}) {
+export function Reader({children,practice,feedbackCourse=false}: {feedbackCourse?:boolean; children: ReactNode; practice?: PracticeData}) {
   const [mode, setMode] = useState<Mode|null>(null);
   const openPractice = useRef<((mode:Mode)=>void)|null>(null);
   const last = useRef<Mode>(practice?.labs.length ? "lab":"quick");
@@ -14,7 +14,6 @@ export function Reader({children,practice}: {children: ReactNode; practice?: Pra
   const progress = useRef<HTMLDivElement>(null);
   const [recall,setRecall] = useState(false);
   const [hasMath,setHasMath] = useState(false);
-  const [feedbackCourse,setFeedbackCourse] = useState(false);
   const [large, setLarge] = useState(false);
   const [headings, setHeadings] = useState<string[]>([]);
 
@@ -30,7 +29,6 @@ export function Reader({children,practice}: {children: ReactNode; practice?: Pra
     const frame = requestAnimationFrame(() => {
       setHeadings(titles);
       setHasMath(!!el.querySelector(".katex-display"));
-      setFeedbackCourse(location.pathname.split("/").includes("mashov") || /loop shaping|שולי פאזה|תרשים בודה/i.test(el.textContent || ""));
       update();
     });
     const observer = new ResizeObserver(update);

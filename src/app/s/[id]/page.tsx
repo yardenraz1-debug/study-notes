@@ -67,7 +67,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         </details>
       )}
       {s.transcript_md && (
-        <Reader key={s.id} practice={{ id:s.id, labs, items }}>
+        <Reader key={s.id} feedbackCourse={course.slug === "mashov"} practice={{ id:s.id, labs, items }}>
           <Md>{body}</Md>
         </Reader>
       )}
