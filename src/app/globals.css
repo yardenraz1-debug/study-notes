@@ -324,3 +324,61 @@ button:not(:disabled), select { cursor: pointer; }
   .try-panel[open] { animation:try-enter .18s ease-out; }
   @keyframes try-enter { from { transform:translateY(15px); opacity:.5; } }
 }
+
+/* One unbroken, left-to-right mathematical unit in either reading direction. */
+.md .katex { display:inline-block; width:max-content; white-space:nowrap; overflow-wrap:normal; word-break:normal; }
+.md .katex-display { display:block; max-width:100%; text-align:center; overflow-x:auto; padding-block:.4em; }
+.md .katex-display.too-wide { text-align:left; }
+.md .math-scroll { overflow-x:auto; vertical-align:middle; }
+.md .stacked td { grid-template-columns:minmax(5em,34%) minmax(0,1fr); }
+.inspect-math { cursor:zoom-in; border-radius:.3em; }
+.inspect-math:is(:focus-visible,:hover) { background:var(--accent-soft); }
+.math-lens { margin:auto; width:min(94vw,950px); max-height:90dvh; padding:0; border:0; border-radius:22px; background:var(--card); color:var(--ink); box-shadow:0 24px 90px #061e3e55; }
+.math-lens::backdrop { background:#04152cb0; backdrop-filter:blur(5px); }
+.math-lens > div:first-child { display:flex; flex-wrap:wrap; gap:6px; padding:12px; border-bottom:1px solid var(--line); }
+.math-lens button,.recall-tools button { background:var(--accent-soft); color:var(--ink); border-radius:12px; min-height:44px; padding:7px 12px; font-size:14px; }
+.math-lens > div[dir],.math-lens pre { overflow:auto; padding:32px 18px; text-align:center; }
+.math-lens .katex { display:inline-block; width:max-content; white-space:nowrap; }
+.recall-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; margin:8px 0; color:var(--muted); }
+.recall-tools button { flex:none; }
+.recall-tools button[aria-pressed=true] { background:var(--sea); color:var(--card); }
+.recall-mode .inspect-math:not([data-shown]) { background:var(--accent-soft); cursor:pointer; min-width:96px; position:relative; }
+.recall-mode .inspect-math:not([data-shown]) > .katex-html { visibility:hidden; }
+.recall-mode .inspect-math:not([data-shown])::after { content:"לחץ לגילוי"; position:absolute; inset:0; display:grid; place-items:center; font:600 14px system-ui; color:var(--sea); }
+@media (prefers-reduced-motion:no-preference) {
+  .math-lens[open], .recall-mode [data-shown] { animation:pop .23s ease-out; }
+}
+
+.control-lab { border:1px solid var(--line); margin:14px 0; border-radius:20px; overflow:hidden; background:var(--card); color:var(--ink); }
+.lab-open { background:linear-gradient(115deg,#113c4d,#132b46); display:flex; align-items:center; color:#f2fbff; gap:14px; text-align:start; padding:14px 18px; width:100%; }
+.lab-open strong { margin-inline-start:auto; color:#7ee7d7; font-size:22px; }
+.lab-open b,.lab-open small { display:block; }
+.lab-open small { color:#c4e5ec; font-size:13px; }
+.lab-controls { padding:clamp(9px,2vw,18px); max-width:630px; margin:auto; }
+.lab-tabs,.lab-readout,.lab-metrics { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:5px; }
+.lab-tabs button,.freeze,.mission button { padding:8px; font-weight:600; min-height:42px; border-radius:12px; color:var(--sea); font-size:14px; }
+.lab-tabs button[aria-pressed=true],.freeze { background:var(--accent-soft); color:var(--ink); }
+.lab-model { font:600 clamp(15px,3vw,19px)/1.7 Georgia,serif; text-align:center; padding:14px 0; }
+.scope-box { background:#102339; color:#d9edff; border-radius:16px; padding:12px 10px 5px; }
+.scope svg { display:block; width:100%; max-height:none; touch-action:pan-y; user-select:none; cursor:crosshair; }
+.scope text { fill:#c6d7ec; font:12px system-ui; }
+.scope > div { display:flex; justify-content:space-between; padding:0 7px; font:14px ui-monospace,monospace; }
+.scope output { color:#65ead1; font-weight:bold; }
+.lab-readout { padding-inline:8px; font-size:14px; }
+.lab-readout button { color:#65ead1; min-height:38px; padding-inline:10px; background:#203b51; border-radius:10px; }
+.control-lab input[type=range] { width:100%; margin:0; height:36px; display:block; accent-color:var(--sea); padding:0; }
+.scope-box input[type=range] { accent-color:#65ead1; }
+.lab-metrics { font-size:15px; color:var(--sea); font-weight:750; margin-block:12px; }
+.control-lab { font-variant-numeric:tabular-nums; }
+.dial { display:grid; grid-template-columns:1fr auto; font-size:15px; font-weight:600; }
+.dial input { grid-column:1/-1; }
+.exp p,.mission { font-size:15px; line-height:1.6; margin-block:12px; }
+.mission { background:var(--paper); padding:10px 13px; border-radius:12px; }
+.mission[data-hit=true] { background:color-mix(in srgb,var(--sea) 12%,var(--card)); color:var(--sea); }
+.exp small { color:var(--muted); }
+@media (prefers-reduced-motion:no-preference) {
+  .exp,.lab-controls,.try-question { animation:try-enter .22s ease-out; }
+  .mission[data-hit=true] { animation:pop .28s ease-out; }
+  :is(.control-lab,.read-tools,.try-options,.math-lens,.recall-tools) button { transition:scale .16s,background .2s; }
+  :is(.control-lab,.read-tools,.try-options,.math-lens,.recall-tools) button:active { scale:.965; }
+}

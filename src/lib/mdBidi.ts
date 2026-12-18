@@ -149,9 +149,7 @@ const inTableCell = (n: Node) => n.tagName === "td" || n.tagName === "th" || cls
 
 function toDisplay(n: Node) {
   n.properties = { ...n.properties, className: ["language-math", "math-display"] };
-  const tex = mathSource(n);
-  const split = splitWide(tex);
-  if (split !== tex) n.children = [{ type: "text", value: split }];
+  // Keep the authored expression intact. FitContent measures the rendered result.
 }
 
 function fixChildren(parent: Node) {

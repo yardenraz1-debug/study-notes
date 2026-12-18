@@ -2,6 +2,7 @@
 
 // The course cheat sheet: legend, contents, glossary, refresher, then one section per topic.
 // Filter by lecture / recitation, search, open or close sections, and (edit mode) fix any block by hand.
+import { ControlLab } from "@/components/ControlLab";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { Box, Legend } from "./Box";
@@ -248,6 +249,7 @@ export function SheetView({
         </>
       )}
 
+      {slug === "mashov" && !editMode && <ControlLab />}
       {shown.length === 0 && <p className="py-8 text-center text-muted">לא נמצא דבר בסינון הזה</p>}
       {shown.map((s) => (
         <details key={`${s.n}-${q}-${filter}`} id={`sec-${s.n}`} open className="group scroll-mt-16">

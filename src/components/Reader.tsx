@@ -1,5 +1,6 @@
 "use client";
 
+import { ControlLab } from "@/components/ControlLab";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Practice, type Mode, type PracticeData } from "./Practice";
@@ -11,6 +12,9 @@ export function Reader({children,practice}: {children: ReactNode; practice?: Pra
   const enabled = practice && (practice.labs.length>0 || practice.items.length>0);
   const article = useRef<HTMLElement>(null);
   const progress = useRef<HTMLDivElement>(null);
+  const [recall,setRecall] = useState(false);
+  const [hasMath,setHasMath] = useState(false);
+  const [feedbackCourse,setFeedbackCourse] = useState(false);
   const [large, setLarge] = useState(false);
   const [headings, setHeadings] = useState<string[]>([]);
 
@@ -25,6 +29,8 @@ export function Reader({children,practice}: {children: ReactNode; practice?: Pra
     };
     const frame = requestAnimationFrame(() => {
       setHeadings(titles);
+      setHasMath(!!el.querySelector(".katex-display"));
+      setFeedbackCourse(location.pathname.split("/").includes("mashov") || /loop shaping|שולי פאזה|תרשים בודה/i.test(el.textContent || ""));
       update();
     });
     const observer = new ResizeObserver(update);
@@ -62,7 +68,15 @@ export function Reader({children,practice}: {children: ReactNode; practice?: Pra
         <div className="read-line" ref={progress} />
       </div>
       {enabled && <Practice data={practice} mode={mode} launcher={openPractice} change={next=>{if(next) last.current=next;setMode(next)}} />}
-      <article ref={article} className={large ? "large" : ""}>{children}</article>
+      {feedbackCourse && <ControlLab />}
+      {hasMath && <div className="recall-tools">
+        <button aria-pressed={recall} onClick={()=>{
+          article.current?.querySelectorAll("[data-shown]").forEach(el=>el.removeAttribute("data-shown"));
+          setRecall(!recall);
+        }}>{recall?"הצגת כל הנוסחאות":"בחן את עצמך"}</button>
+        <span>{recall?"נסה לשחזר כל נוסחה ואז לחץ לגילוי":"לחץ על נוסחה בשורה נפרדת להגדלה והעתקה"}</span>
+      </div>}
+      <article ref={article} className={(large ? "large " : "")+(recall?"recall-mode":"")}>{children}</article>
     </div>
   );
 }
