@@ -1,3 +1,4 @@
+import { DailyProgress } from "@/components/DailyProgress";
 import Link from "next/link";
 import { Ring, TopBar } from "@/components/ui";
 import { SetupNeeded } from "@/components/SetupNeeded";
@@ -42,7 +43,7 @@ export default async function Home() {
             <div>{plan.map(c=><a key={c.id} data-done={c.score!==null}
               href={c.score===null ? `/c/${c.slug}/test?daily=1` : `/c/${c.slug}`}>
               <b>{c.name_he}</b>
-              <span>{c.score===null ? `${c.ids.length} שאלות · להתחלה ←` : `✓ ${c.score} מתוך ${c.ids.length} נכונות · לקורס`}</span>
+              <DailyProgress slug={c.slug} ids={c.ids} date={c.date} score={c.score} />
             </a>)}</div>
           </section>}
           <h2 className="library-heading">הקורסים שלי</h2>

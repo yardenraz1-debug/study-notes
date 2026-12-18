@@ -32,7 +32,7 @@ export default async function SettingsPage() {
 
       <section className={`${card} mt-4 p-4`}>
         <div className="text-lg font-bold text-accent">תזכורת ערב</div>
-        <p className="mt-1 mb-3 text-[15px]">כל ערב בסביבות 19:00-20:00, אם עוד לא עשית מבחן באותו יום, תגיע התראה למבחן חזרה קצר. כשמפעילים, נשלחת התראת ניסיון.</p>
+        <p className="mt-1 mb-3 text-[15px]">כל ערב בסביבות 19:00-20:00, תגיע תזכורת אחת אם נשארו קורסים בחזרה היומית. בכל קורס עד 7 שאלות. כשמפעילים, נשלחת התראת ניסיון.</p>
         <ReminderToggle />
       </section>
 

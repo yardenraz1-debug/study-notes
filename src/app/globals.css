@@ -415,3 +415,7 @@ button:not(:disabled), select { cursor: pointer; }
 .cycles [data-alert=true] { background:#fbe0de; color:#922824; }
 .trace-lab .lab-tabs { margin-block:12px; }
 @media(prefers-reduced-motion:no-preference){.slots b[data-on=true] { animation:pop .25s ease-out; }}
+.day-set .daily-track { display:flex; width:100%; gap:4px; margin-block:auto 1px; }
+.daily-track i { height:5px; border-radius:5px; flex:1; background:#ffffff36; }
+.daily-track i[data-lit=true] { background:#7beace; }
+@media(max-width:540px){.day-set .daily-track {order:3; margin-top:5px;}}
