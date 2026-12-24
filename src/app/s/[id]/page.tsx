@@ -6,6 +6,7 @@ import { SetupNeeded } from "@/components/SetupNeeded";
 import { Box } from "@/components/Box";
 import { Md } from "@/components/Md";
 import { latestSheet, sessionQuestions, getSession } from "@/lib/server/study";
+import { listFiles } from "@/lib/server/files";
 import { kindLabel } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -26,9 +27,10 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     );
   }
   const { session: s, course, concepts, questions } = data;
-  const [sheet, pool] = await Promise.all([
+  const [sheet, pool, files] = await Promise.all([
     latestSheet(course.id).catch(() => null),
     sessionQuestions(s.id).catch(() => []),
+    listFiles(s.id).catch(() => []),
   ]);
   const labs = (sheet?.content.sections ?? []).flatMap(section => section.blocks)
     .filter(b => b.type === "widget")
@@ -58,6 +60,20 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         <Link href={`/c/${course.slug}/sheet`}>דף הסיכום</Link>
         {questions > 0 && <Link href={`/c/${course.slug}/test?s=${s.id}`}>מבחן על המפגש</Link>}
       </div>
+      {files.length > 0 && (
+        <nav className="pdf-links" aria-label="קבצי המקור">
+          {files.map((f) => (
+            <Link key={f.id} href={`/s/${s.id}/pdf/${f.id}`} prefetch={false}>
+              <span aria-hidden="true">PDF</span>
+              <div>
+                <strong><bdi>{f.name.replace(/\.pdf$/i, "")}</bdi></strong>
+                <small>המסמך המקורי, נפתח כאן באפליקציה</small>
+              </div>
+              <b aria-hidden="true">←</b>
+            </Link>
+          ))}
+        </nav>
+      )}
       {concepts.length > 0 && (
         <details className="fold mb-4" open={!s.transcript_md}>
           <summary>מושגים מרכזיים ({concepts.length})</summary>

@@ -419,3 +419,24 @@ button:not(:disabled), select { cursor: pointer; }
 .daily-track i { height:5px; border-radius:5px; flex:1; background:#ffffff36; }
 .daily-track i[data-lit=true] { background:#7beace; }
 @media(max-width:540px){.day-set .daily-track {order:3; margin-top:5px;}}
+
+/* The original PDF of a session, inside the app */
+.pdf-links { display:grid; gap:8px; margin:0 0 16px; }
+.pdf-links a { display:flex; align-items:center; gap:12px; min-height:56px; padding:11px 14px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); }
+.pdf-links a > span { flex:none; font-size:12px; font-weight:800; color:#fff; background:#b23a2e; border-radius:8px; padding:7px 8px; }
+.pdf-links a > div { min-width:0; flex:1; }
+.pdf-links bdi { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pdf-links small { color:var(--muted); }
+.app-shell:has(.pdf-page) { max-width:1000px; padding-bottom:0; }
+.pdf-page { display:flex; flex-direction:column; height:100dvh; animation:none; }
+.pdf-page > header { margin-bottom:0; flex:none; }
+.pdf-viewer { display:flex; flex-direction:column; flex:1; min-height:0; margin-inline:-1rem; }
+.pdf-tools { display:flex; align-items:center; gap:8px; padding:7px 1rem; }
+.pdf-tools :is(button,select),.pdf-note button { min-height:44px; min-width:44px; border-radius:12px; padding:8px 12px; font-size:15px; font-weight:600; color:var(--ink); background:var(--accent-soft); }
+.pdf-tools button { font-size:22px; line-height:1; }
+.pdf-tools button:disabled { opacity:.4; }
+.pdf-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; background:color-mix(in srgb,var(--muted) 22%,var(--background)); padding:8px; outline-offset:-3px; }
+.pdf-sheet { background:#fff; box-shadow:0 1px 5px #0003; margin:0 auto 10px; overflow:hidden; }
+.pdf-sheet canvas { display:block; width:100%; height:100%; }
+.pdf-note { padding:28px 16px; text-align:center; color:var(--muted); }
+.pdf-note button { margin-top:12px; }
