@@ -91,3 +91,10 @@ test("interactive blocks are counted, and unsafe or empty ones refused", () => {
   assert.equal(bad.ok, false);
   if (!bad.ok) assert.equal(bad.errors.length, 2);
 });
+
+test("extractJson keeps code blocks inside the package", () => {
+  const pkg = { a: "```tcl\nset x {1 2}\n```", b: "```json\n{\"y\": 1}\n```" };
+  const json = JSON.stringify(pkg);
+  assert.deepEqual(extractJson(json), pkg);
+  assert.deepEqual(extractJson("Here it is:\n```json\n" + json + "\n```\nDone."), pkg);
+});

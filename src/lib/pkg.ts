@@ -25,13 +25,13 @@ const DASHES = /[–—]/;
 /** Pull the JSON object out of what was pasted (Gemini sometimes wraps it in ```json fences or adds text around it). */
 export function extractJson(text: string): unknown {
   const t = text.trim();
-  const fenced = t.match(/```(?:json)?\s*([\s\S]*?)```/);
-  const body = fenced ? fenced[1] : t;
-  const start = body.indexOf("{");
-  const end = body.lastIndexOf("}");
+  // First "{" to last "}" drops an outer fence or text around it. Never match on ``` itself:
+  // the lesson's own code blocks inside the JSON strings use it too.
+  const start = t.indexOf("{");
+  const end = t.lastIndexOf("}");
   if (start < 0 || end <= start) throw new Error("לא נמצא אובייקט JSON בטקסט שהודבק");
   try {
-    return JSON.parse(body.slice(start, end + 1));
+    return JSON.parse(t.slice(start, end + 1));
   } catch (e) {
     throw new Error("ה-JSON לא תקין: " + (e instanceof Error ? e.message : String(e)));
   }
